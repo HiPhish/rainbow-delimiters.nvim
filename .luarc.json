@@ -6,8 +6,10 @@
 	"workspake.userThirdParty": [
 		".luals/addons"
 	],
-	"workspace.library": [
-		".luals/addons/luassert/library",
-		".luals/meta"
-	]
+	"workspace": {
+		"library": [
+			".luals/addons/luassert/library",
+			".luals/meta"
+		]
+	}
 }
