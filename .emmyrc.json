@@ -1,0 +1,19 @@
+{
+	"runtime": {
+		"version": "LuaJIT",
+		"requirePattern": ["lua/?.lua", "lua/?/init.lua", "?.lua", "?/init.lua"]
+	},
+	"diagnostics": {
+		"globals": ["vim"]
+	},
+	"workspace": {
+		"ignoreDir": ["test/xdg"],
+		"library": [
+			"$VIMRUNTIME/lua",
+			".emmylua",
+			".luals/addons/busted/library",
+			".luals/addons/luassert/library",
+			".luals/meta"
+		]
+	}
+}
