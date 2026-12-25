@@ -1,18 +1,19 @@
-;;; Note: The Vim grammar places all parentheses on the same level. This means
-;;; an expression like (((3))) does not have three levels of nesting, but only
-;;; one. All the parentheses and the integer literal are on the same level.
-;;; This makes it impossible to apply alternating highlights.
-;;;
-;;; For some of the patterns it is possible to make a best effort by specifying
-;;; multiple mutually exclusive variants.
+;;; Ported to the tree-sitter-vim v2 grammar (tree-sitter-grammars/tree-sitter-vim,
+;;; revision 70521bc, currently pinned by nvim-treesitter's `main` branch):
+;;; - dictionnary/dictionnary_entry were renamed to dictionary/dictionary_entry
+;;; - parentheses are no longer anonymous children of unary_operation,
+;;;   binary_operation and ternary_expression; they are a standalone wrapper
+;;;   node (parenthesized_expression) which nests properly, so nested parens
+;;;   get real nesting depth and the mutually exclusive left:/right: variant
+;;;   patterns for binary_operation and ternary_expression are no longer needed
 
 (list
   "[" @delimiter
   "]" @delimiter) @container
 
-(dictionnary  ;; this is no typo, "dictionary" is misspelled in the parser
+(dictionary
   "{" @delimiter
-  (dictionnary_entry
+  (dictionary_entry
     ":" @delimiter)?
   "}" @delimiter) @container
 
@@ -20,84 +21,6 @@
   "(" @delimiter
   ")" @delimiter) @container
 
-(unary_operation
+(parenthesized_expression
   "(" @delimiter
   ")" @delimiter) @container
-
-
-;;; ---------------------------------------------------------------------------
-(binary_operation
-  left: ("(" @delimiter
-         ")" @delimiter)
-  right: ("(" @delimiter
-          ")" @delimiter)) @container
-
-(binary_operation
-  left: _ @_left
-  (#not-eq? @_left "(")
-  right: ("(" @delimiter
-          ")" @delimiter)) @container
-
-(binary_operation
-  left: ("(" @delimiter
-         ")" @delimiter)
-  right: _ @_right
-  (#not-eq? @_right "(")) @container
-
-
-;;; ---------------------------------------------------------------------------
-(ternary_expression
-  condition: ("(" @delimiter
-              ")" @delimiter)
-  left: ("(" @delimiter
-         ")" @delimiter)
-  right: ("(" @delimiter
-          ")" @delimiter)) @container
-
-(ternary_expression
-  condition: _ @_condition
-  (#not-eq? @_condition "(")
-  left: ("(" @delimiter
-         ")" @delimiter)
-  right: ("(" @delimiter
-          ")" @delimiter)) @container
-
-(ternary_expression
-  condition: ("(" @delimiter
-              ")" @delimiter)
-  left: _ @_left
-  (#not-eq? @_left "(")
-  right: ("(" @delimiter
-          ")" @delimiter)) @container
-
-(ternary_expression
-  condition: ("(" @delimiter
-              ")" @delimiter)
-  left: ("(" @delimiter
-          ")" @delimiter)
-  right: _ @_right
-  (#not-eq? @_right "(")) @container
-
-(ternary_expression
-  condition: ("(" @delimiter
-              ")" @delimiter)
-  left: _ @_left
-  (#not-eq? @_left "(")
-  right: _ @_right
-  (#not-eq? @_right "(")) @container
-
-(ternary_expression
-  condition: _ @_condition
-  (#not-eq? @_condition "(")
-  left: ("(" @delimiter
-              ")" @delimiter)
-  right: _ @_right
-  (#not-eq? @_right "(")) @container
-
-(ternary_expression
-  condition: _ @_condition
-  (#not-eq? @_condition "(")
-  left: _ @_left
-  (#not-eq? @_left "(")
-  right: ("(" @delimiter
-          ")" @delimiter)) @container
