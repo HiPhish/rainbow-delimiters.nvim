@@ -38,7 +38,7 @@
   "(" @delimiter
   ")" @delimiter) @container
 
-(tuple_pattern
+(parenthesized_variable_designation
   "(" @delimiter
   ")" @delimiter) @container
 
